@@ -24,8 +24,10 @@
       --red-bright: #f87171;
       --red-soft: rgba(220, 38, 38, 0.16);
       --green: #16a34a;
+      --green-bright: #4ade80;
       --green-soft: rgba(22, 163, 74, 0.16);
       --yellow: #eab308;
+      --yellow-bright: #facc15;
       --yellow-soft: rgba(234, 179, 8, 0.16);
     }
 
@@ -112,6 +114,10 @@
     .ampel.green { background: var(--green-soft); border-color: var(--green); color: #bbf7d0; }
     .ampel.yellow { background: var(--yellow-soft); border-color: var(--yellow); color: #fef08a; }
     .ampel.red { background: var(--red-soft); border-color: var(--red); color: #fecaca; }
+
+    .ampel.green .ampel-num { color: var(--green-bright); font-weight: 700; }
+    .ampel.yellow .ampel-num { color: var(--yellow-bright); font-weight: 700; }
+    .ampel.red .ampel-num { color: var(--red-bright); font-weight: 700; }
 
     .card {
       background: var(--panel);
@@ -265,7 +271,7 @@
 
     <section class="card">
       <div class="card-header">
-        <h2>Aktuelle Ladevorgänge (neueste zuerst)</h2>
+        <h2>Zuletzt hochgeladene Ladebelege</h2>
         <button type="button" class="secondary" id="toggleCurrentMonthBtn">Alle des Monats zeigen</button>
       </div>
       <div class="list" id="recentChargesList"></div>
@@ -363,32 +369,218 @@
 
     const DEFAULT_PROVIDERS = [
       "Lidl", "Octopus", "EnBW", "EWE Go", "Kaufland",
-      "Stadtwerke Schwedt", "Barnim Lade", "Tesla", "E.ON"
+      "Stadtwerke Schwedt", "Barnim Lade", "Tesla", "E.ON", "Charge my Hyundai"
     ];
 
     const SEED_DATA = {
       providers: [...DEFAULT_PROVIDERS],
       charges: [
-        { id: "c1", date: "2025-03-15", provider: "EnBW", amount: 9.11 },
-        { id: "c2", date: "2025-03-19", provider: "Octopus", amount: 4.81 },
-        { id: "c3", date: "2025-03-19", provider: "Lidl", amount: 0.04 },
-        { id: "c4", date: "2025-03-20", provider: "Octopus", amount: 2.39 },
-        { id: "c5", date: "2025-03-20", provider: "Lidl", amount: 2.42 },
-        { id: "c6", date: "2025-03-21", provider: "Octopus", amount: 12.73 },
-        { id: "c7", date: "2025-03-29", provider: "Lidl", amount: 0.21 },
-        { id: "c8", date: "2025-04-05", provider: "Lidl", amount: 10.01 },
-        { id: "c9", date: "2025-04-11", provider: "Stadtwerke Schwedt", amount: 14.23 },
-        { id: "c10", date: "2025-04-26", provider: "EnBW", amount: 3.09 },
-        { id: "c11", date: "2025-07-31", provider: "EnBW", amount: 19.81 },
-        { id: "c12", date: "2025-08-05", provider: "E.ON", amount: 10.18 },
-        { id: "c13", date: "2025-08-30", provider: "EWE Go", amount: 9.02 },
-        { id: "c14", date: "2025-10-23", provider: "EWE Go", amount: 11.40 },
-        { id: "c15", date: "2025-11-23", provider: "Kaufland", amount: 2.99 },
-        { id: "c16", date: "2026-03-29", provider: "Barnim Lade", amount: 6.19 },
-        { id: "c17", date: "2026-04-10", provider: "Kaufland", amount: 2.96 },
-        { id: "c18", date: "2026-07-28", provider: "Tesla", amount: 13.46 },
-        { id: "c19", date: "2026-10-23", provider: "EWE Go", amount: 11.78 },
-        { id: "c20", date: "2026-12-18", provider: "Lidl", amount: 2.49 }
+        { id: "c001", date: "2025-03-14", provider: "Charge my Hyundai", amount: 2.42, createdAt: "2025-03-14T10:00:00Z" },
+        { id: "c002", date: "2025-03-15", provider: "EnBW", amount: 9.11, createdAt: "2025-03-15T10:00:00Z" },
+        { id: "c003", date: "2025-03-19", provider: "Octopus", amount: 4.70, createdAt: "2025-03-19T10:00:00Z" },
+        { id: "c004", date: "2025-03-19", provider: "Lidl", amount: 0.04, createdAt: "2025-03-19T10:01:00Z" },
+        { id: "c005", date: "2025-03-20", provider: "Octopus", amount: 2.39, createdAt: "2025-03-20T10:00:00Z" },
+        { id: "c006", date: "2025-03-20", provider: "Lidl", amount: 2.42, createdAt: "2025-03-20T10:01:00Z" },
+        { id: "c007", date: "2025-03-21", provider: "Octopus", amount: 12.73, createdAt: "2025-03-21T10:00:00Z" },
+        { id: "c008", date: "2025-03-29", provider: "Lidl", amount: 0.21, createdAt: "2025-03-29T10:00:00Z" },
+        { id: "c009", date: "2025-04-05", provider: "Lidl", amount: 4.20, createdAt: "2025-04-05T10:00:00Z" },
+        { id: "c010", date: "2025-04-11", provider: "Lidl", amount: 2.75, createdAt: "2025-04-11T10:00:00Z" },
+        { id: "c011", date: "2025-04-11", provider: "Stadtwerke Schwedt", amount: 14.23, createdAt: "2025-04-11T10:01:00Z" },
+        { id: "c012", date: "2025-04-16", provider: "Lidl", amount: 2.46, createdAt: "2025-04-16T10:00:00Z" },
+        { id: "c013", date: "2025-04-18", provider: "Lidl", amount: 4.44, createdAt: "2025-04-18T10:00:00Z" },
+        { id: "c014", date: "2025-04-19", provider: "Lidl", amount: 1.26, createdAt: "2025-04-19T10:00:00Z" },
+        { id: "c015", date: "2025-04-21", provider: "Octopus", amount: 2.13, createdAt: "2025-04-21T10:00:00Z" },
+        { id: "c016", date: "2025-04-24", provider: "Lidl", amount: 5.38, createdAt: "2025-04-24T10:00:00Z" },
+        { id: "c017", date: "2025-04-25", provider: "Lidl", amount: 4.36, createdAt: "2025-04-25T10:00:00Z" },
+        { id: "c018", date: "2025-04-25", provider: "Octopus", amount: 9.00, createdAt: "2025-04-25T10:01:00Z" },
+        { id: "c019", date: "2025-04-26", provider: "Octopus", amount: 4.53, createdAt: "2025-04-26T10:00:00Z" },
+        { id: "c020", date: "2025-04-26", provider: "EnBW", amount: 3.09, createdAt: "2025-04-26T10:01:00Z" },
+        { id: "c021", date: "2025-04-28", provider: "Lidl", amount: 4.00, createdAt: "2025-04-28T10:00:00Z" },
+        { id: "c022", date: "2025-04-29", provider: "Lidl", amount: 4.01, createdAt: "2025-04-29T10:00:00Z" },
+        { id: "c023", date: "2025-04-30", provider: "Lidl", amount: 3.00, createdAt: "2025-04-30T10:00:00Z" },
+        { id: "c024", date: "2025-05-17", provider: "Lidl", amount: 1.40, createdAt: "2025-05-17T10:00:00Z" },
+        { id: "c025", date: "2025-05-19", provider: "Lidl", amount: 4.17, createdAt: "2025-05-19T10:00:00Z" },
+        { id: "c026", date: "2025-05-21", provider: "Lidl", amount: 1.77, createdAt: "2025-05-21T10:00:00Z" },
+        { id: "c027", date: "2025-05-23", provider: "Lidl", amount: 1.52, createdAt: "2025-05-23T10:00:00Z" },
+        { id: "c028", date: "2025-05-24", provider: "Lidl", amount: 2.20, createdAt: "2025-05-24T10:00:00Z" },
+        { id: "c029", date: "2025-05-24", provider: "Octopus", amount: 9.89, createdAt: "2025-05-24T10:01:00Z" },
+        { id: "c030", date: "2025-05-27", provider: "Lidl", amount: 4.43, createdAt: "2025-05-27T10:00:00Z" },
+        { id: "c031", date: "2025-06-04", provider: "Lidl", amount: 2.01, createdAt: "2025-06-04T10:00:00Z" },
+        { id: "c032", date: "2025-06-06", provider: "Lidl", amount: 2.20, createdAt: "2025-06-06T10:00:00Z" },
+        { id: "c033", date: "2025-06-19", provider: "Lidl", amount: 1.51, createdAt: "2025-06-19T10:00:00Z" },
+        { id: "c034", date: "2025-06-20", provider: "EnBW", amount: 5.87, createdAt: "2025-06-20T10:00:00Z" },
+        { id: "c035", date: "2025-06-21", provider: "Lidl", amount: 1.52, createdAt: "2025-06-21T10:00:00Z" },
+        { id: "c036", date: "2025-06-23", provider: "EnBW", amount: 7.59, createdAt: "2025-06-23T10:00:00Z" },
+        { id: "c037", date: "2025-06-23", provider: "Lidl", amount: 4.37, createdAt: "2025-06-23T10:01:00Z" },
+        { id: "c038", date: "2025-06-24", provider: "EnBW", amount: 17.99, createdAt: "2025-06-24T10:00:00Z" },
+        { id: "c039", date: "2025-06-24", provider: "EnBW", amount: 3.95, createdAt: "2025-06-24T10:01:00Z" },
+        { id: "c040", date: "2025-06-24", provider: "EnBW", amount: 2.12, createdAt: "2025-06-24T10:02:00Z" },
+        { id: "c041", date: "2025-06-25", provider: "EnBW", amount: 9.20, createdAt: "2025-06-25T10:00:00Z" },
+        { id: "c042", date: "2025-06-26", provider: "Lidl", amount: 1.65, createdAt: "2025-06-26T10:00:00Z" },
+        { id: "c043", date: "2025-06-26", provider: "EnBW", amount: 5.51, createdAt: "2025-06-26T10:01:00Z" },
+        { id: "c044", date: "2025-06-27", provider: "Lidl", amount: 1.94, createdAt: "2025-06-27T10:00:00Z" },
+        { id: "c045", date: "2025-06-27", provider: "EnBW", amount: 2.15, createdAt: "2025-06-27T10:01:00Z" },
+        { id: "c046", date: "2025-06-27", provider: "EnBW", amount: 7.86, createdAt: "2025-06-27T10:02:00Z" },
+        { id: "c047", date: "2025-06-27", provider: "Kaufland", amount: 8.04, createdAt: "2025-06-27T10:03:00Z" },
+        { id: "c048", date: "2025-06-28", provider: "EnBW", amount: 5.99, createdAt: "2025-06-28T10:00:00Z" },
+        { id: "c049", date: "2025-06-29", provider: "EnBW", amount: 11.41, createdAt: "2025-06-29T10:00:00Z" },
+        { id: "c050", date: "2025-06-30", provider: "Lidl", amount: 1.13, createdAt: "2025-06-30T10:00:00Z" },
+        { id: "c051", date: "2025-06-30", provider: "EnBW", amount: 2.32, createdAt: "2025-06-30T10:01:00Z" },
+        { id: "c052", date: "2025-07-01", provider: "Octopus", amount: 1.42, createdAt: "2025-07-01T10:00:00Z" },
+        { id: "c053", date: "2025-07-01", provider: "EnBW", amount: 5.88, createdAt: "2025-07-01T10:01:00Z" },
+        { id: "c054", date: "2025-07-01", provider: "Octopus", amount: 5.13, createdAt: "2025-07-01T10:02:00Z" },
+        { id: "c055", date: "2025-07-03", provider: "Lidl", amount: 4.41, createdAt: "2025-07-03T10:00:00Z" },
+        { id: "c056", date: "2025-07-04", provider: "Lidl", amount: 4.22, createdAt: "2025-07-04T10:00:00Z" },
+        { id: "c057", date: "2025-07-18", provider: "Lidl", amount: 1.40, createdAt: "2025-07-18T10:00:00Z" },
+        { id: "c058", date: "2025-07-19", provider: "Lidl", amount: 2.50, createdAt: "2025-07-19T10:00:00Z" },
+        { id: "c059", date: "2025-07-21", provider: "Lidl", amount: 4.50, createdAt: "2025-07-21T10:00:00Z" },
+        { id: "c060", date: "2025-07-26", provider: "Lidl", amount: 1.99, createdAt: "2025-07-26T10:00:00Z" },
+        { id: "c061", date: "2025-07-29", provider: "Lidl", amount: 4.39, createdAt: "2025-07-29T10:00:00Z" },
+        { id: "c062", date: "2025-07-30", provider: "Lidl", amount: 4.20, createdAt: "2025-07-30T10:00:00Z" },
+        { id: "c063", date: "2025-07-31", provider: "Octopus", amount: 9.25, createdAt: "2025-07-31T10:00:00Z" },
+        { id: "c064", date: "2025-07-31", provider: "EnBW", amount: 19.81, createdAt: "2025-07-31T10:01:00Z" },
+        { id: "c065", date: "2025-08-04", provider: "Lidl", amount: 2.14, createdAt: "2025-08-04T10:00:00Z" },
+        { id: "c066", date: "2025-08-05", provider: "E.ON", amount: 10.18, createdAt: "2025-08-05T10:00:00Z" },
+        { id: "c067", date: "2025-08-08", provider: "Lidl", amount: 2.00, createdAt: "2025-08-08T10:00:00Z" },
+        { id: "c068", date: "2025-08-15", provider: "Lidl", amount: 3.08, createdAt: "2025-08-15T10:00:00Z" },
+        { id: "c069", date: "2025-08-25", provider: "Lidl", amount: 0.99, createdAt: "2025-08-25T10:00:00Z" },
+        { id: "c070", date: "2025-08-27", provider: "Lidl", amount: 0.50, createdAt: "2025-08-27T10:00:00Z" },
+        { id: "c071", date: "2025-08-29", provider: "Lidl", amount: 4.47, createdAt: "2025-08-29T10:00:00Z" },
+        { id: "c072", date: "2025-08-30", provider: "EWE Go", amount: 9.02, createdAt: "2025-08-30T10:00:00Z" },
+        { id: "c073", date: "2025-08-30", provider: "Octopus", amount: 2.24, createdAt: "2025-08-30T10:01:00Z" },
+        { id: "c074", date: "2025-09-01", provider: "Lidl", amount: 3.99, createdAt: "2025-09-01T10:00:00Z" },
+        { id: "c075", date: "2025-09-02", provider: "Lidl", amount: 3.50, createdAt: "2025-09-02T10:00:00Z" },
+        { id: "c076", date: "2025-09-05", provider: "Lidl", amount: 0.65, createdAt: "2025-09-05T10:00:00Z" },
+        { id: "c077", date: "2025-09-06", provider: "Lidl", amount: 1.89, createdAt: "2025-09-06T10:00:00Z" },
+        { id: "c078", date: "2025-09-08", provider: "Lidl", amount: 4.49, createdAt: "2025-09-08T10:00:00Z" },
+        { id: "c079", date: "2025-09-22", provider: "Lidl", amount: 4.40, createdAt: "2025-09-22T10:00:00Z" },
+        { id: "c080", date: "2025-09-23", provider: "Lidl", amount: 4.00, createdAt: "2025-09-23T10:00:00Z" },
+        { id: "c081", date: "2025-09-23", provider: "Lidl", amount: 0.93, createdAt: "2025-09-23T10:01:00Z" },
+        { id: "c082", date: "2025-09-24", provider: "Octopus", amount: 10.12, createdAt: "2025-09-24T10:00:00Z" },
+        { id: "c083", date: "2025-09-26", provider: "Lidl", amount: 1.99, createdAt: "2025-09-26T10:00:00Z" },
+        { id: "c084", date: "2025-10-13", provider: "Lidl", amount: 1.50, createdAt: "2025-10-13T10:00:00Z" },
+        { id: "c085", date: "2025-10-14", provider: "Lidl", amount: 4.20, createdAt: "2025-10-14T10:00:00Z" },
+        { id: "c086", date: "2025-10-15", provider: "Lidl", amount: 3.70, createdAt: "2025-10-15T10:00:00Z" },
+        { id: "c087", date: "2025-10-22", provider: "Lidl", amount: 1.00, createdAt: "2025-10-22T10:00:00Z" },
+        { id: "c088", date: "2025-10-23", provider: "EWE Go", amount: 11.40, createdAt: "2025-10-23T10:00:00Z" },
+        { id: "c089", date: "2025-10-23", provider: "Lidl", amount: 1.00, createdAt: "2025-10-23T10:01:00Z" },
+        { id: "c090", date: "2025-10-24", provider: "Lidl", amount: 11.39, createdAt: "2025-10-24T10:00:00Z" },
+        { id: "c091", date: "2025-10-25", provider: "Octopus", amount: 4.31, createdAt: "2025-10-25T10:00:00Z" },
+        { id: "c092", date: "2025-11-04", provider: "Lidl", amount: 4.11, createdAt: "2025-11-04T10:00:00Z" },
+        { id: "c093", date: "2025-11-05", provider: "Lidl", amount: 2.31, createdAt: "2025-11-05T10:00:00Z" },
+        { id: "c094", date: "2025-11-12", provider: "Lidl", amount: 3.52, createdAt: "2025-11-12T10:00:00Z" },
+        { id: "c095", date: "2025-11-15", provider: "Lidl", amount: 4.31, createdAt: "2025-11-15T10:00:00Z" },
+        { id: "c096", date: "2025-11-23", provider: "Octopus", amount: 19.51, createdAt: "2025-11-23T10:00:00Z" },
+        { id: "c097", date: "2025-11-23", provider: "Kaufland", amount: 2.99, createdAt: "2025-11-23T10:01:00Z" },
+        { id: "c098", date: "2025-11-24", provider: "Lidl", amount: 10.82, createdAt: "2025-11-24T10:00:00Z" },
+        { id: "c099", date: "2025-12-02", provider: "Lidl", amount: 4.20, createdAt: "2025-12-02T10:00:00Z" },
+        { id: "c100", date: "2025-12-03", provider: "Lidl", amount: 4.40, createdAt: "2025-12-03T10:00:00Z" },
+        { id: "c101", date: "2025-12-04", provider: "Lidl", amount: 4.20, createdAt: "2025-12-04T10:00:00Z" },
+        { id: "c102", date: "2025-12-11", provider: "Lidl", amount: 1.00, createdAt: "2025-12-11T10:00:00Z" },
+        { id: "c103", date: "2025-12-18", provider: "Lidl", amount: 4.40, createdAt: "2025-12-18T10:00:00Z" },
+        { id: "c104", date: "2025-12-26", provider: "Lidl", amount: 6.20, createdAt: "2025-12-26T10:00:00Z" },
+        { id: "c105", date: "2026-01-05", provider: "Lidl", amount: 0.61, createdAt: "2026-01-05T10:00:00Z" },
+        { id: "c106", date: "2026-01-08", provider: "Lidl", amount: 6.84, createdAt: "2026-01-08T10:00:00Z" },
+        { id: "c107", date: "2026-01-09", provider: "Octopus", amount: 8.25, createdAt: "2026-01-09T10:00:00Z" },
+        { id: "c108", date: "2026-01-22", provider: "Lidl", amount: 1.75, createdAt: "2026-01-22T10:00:00Z" },
+        { id: "c109", date: "2026-01-22", provider: "Lidl", amount: 4.25, createdAt: "2026-01-22T10:01:00Z" },
+        { id: "c110", date: "2026-01-23", provider: "Lidl", amount: 4.00, createdAt: "2026-01-23T10:00:00Z" },
+        { id: "c111", date: "2026-01-31", provider: "Lidl", amount: 1.40, createdAt: "2026-01-31T10:00:00Z" },
+        { id: "c112", date: "2026-01-31", provider: "Lidl", amount: 0.51, createdAt: "2026-01-31T10:01:00Z" },
+        { id: "c113", date: "2026-02-01", provider: "EnBW", amount: 12.00, createdAt: "2026-02-01T10:00:00Z" },
+        { id: "c114", date: "2026-02-01", provider: "EnBW", amount: 8.24, createdAt: "2026-02-01T10:01:00Z" },
+        { id: "c115", date: "2026-02-02", provider: "EWE Go", amount: 12.12, createdAt: "2026-02-02T10:00:00Z" },
+        { id: "c116", date: "2026-02-02", provider: "EnBW", amount: 8.22, createdAt: "2026-02-02T10:01:00Z" },
+        { id: "c117", date: "2026-02-02", provider: "Octopus", amount: 5.09, createdAt: "2026-02-02T10:02:00Z" },
+        { id: "c118", date: "2026-02-03", provider: "EWE Go", amount: 13.62, createdAt: "2026-02-03T10:00:00Z" },
+        { id: "c119", date: "2026-02-04", provider: "EnBW", amount: 6.30, createdAt: "2026-02-04T10:00:00Z" },
+        { id: "c120", date: "2026-02-07", provider: "Lidl", amount: 1.81, createdAt: "2026-02-07T10:00:00Z" },
+        { id: "c121", date: "2026-02-09", provider: "EnBW", amount: 1.66, createdAt: "2026-02-09T10:00:00Z" },
+        { id: "c122", date: "2026-02-10", provider: "EnBW", amount: 2.11, createdAt: "2026-02-10T10:00:00Z" },
+        { id: "c123", date: "2026-02-11", provider: "EnBW", amount: 2.03, createdAt: "2026-02-11T10:00:00Z" },
+        { id: "c124", date: "2026-02-20", provider: "Lidl", amount: 1.99, createdAt: "2026-02-20T10:00:00Z" },
+        { id: "c125", date: "2026-02-24", provider: "Octopus", amount: 10.77, createdAt: "2026-02-24T10:00:00Z" },
+        { id: "c126", date: "2026-02-24", provider: "EWE Go", amount: 9.70, createdAt: "2026-02-24T10:01:00Z" },
+        { id: "c127", date: "2026-02-24", provider: "Lidl", amount: 1.09, createdAt: "2026-02-24T10:02:00Z" },
+        { id: "c128", date: "2026-02-26", provider: "EnBW", amount: 7.78, createdAt: "2026-02-26T10:00:00Z" },
+        { id: "c129", date: "2026-03-07", provider: "Lidl", amount: 9.03, createdAt: "2026-03-07T10:00:00Z" },
+        { id: "c130", date: "2026-03-17", provider: "Lidl", amount: 0.50, createdAt: "2026-03-17T10:00:00Z" },
+        { id: "c131", date: "2026-03-23", provider: "Lidl", amount: 4.50, createdAt: "2026-03-23T10:00:00Z" },
+        { id: "c132", date: "2026-03-26", provider: "Lidl", amount: 2.27, createdAt: "2026-03-26T10:00:00Z" },
+        { id: "c133", date: "2026-03-28", provider: "Lidl", amount: 2.69, createdAt: "2026-03-28T10:00:00Z" },
+        { id: "c134", date: "2026-03-29", provider: "Barnim Lade", amount: 0.46, createdAt: "2026-03-29T10:00:00Z" },
+        { id: "c135", date: "2026-03-29", provider: "Barnim Lade", amount: 5.73, createdAt: "2026-03-29T10:01:00Z" },
+        { id: "c136", date: "2026-04-08", provider: "Lidl", amount: 1.00, createdAt: "2026-04-08T10:00:00Z" },
+        { id: "c137", date: "2026-04-09", provider: "Lidl", amount: 2.00, createdAt: "2026-04-09T10:00:00Z" },
+        { id: "c138", date: "2026-04-10", provider: "Kaufland", amount: 2.96, createdAt: "2026-04-10T10:00:00Z" },
+        { id: "c139", date: "2026-04-20", provider: "Lidl", amount: 1.71, createdAt: "2026-04-20T10:00:00Z" },
+        { id: "c140", date: "2026-04-22", provider: "Lidl", amount: 3.33, createdAt: "2026-04-22T10:00:00Z" },
+        { id: "c141", date: "2026-04-24", provider: "Lidl", amount: 0.70, createdAt: "2026-04-24T10:00:00Z" },
+        { id: "c142", date: "2026-04-24", provider: "Octopus", amount: 1.68, createdAt: "2026-04-24T10:01:00Z" },
+        { id: "c143", date: "2026-04-27", provider: "Lidl", amount: 1.56, createdAt: "2026-04-27T10:00:00Z" },
+        { id: "c144", date: "2026-04-28", provider: "Lidl", amount: 2.05, createdAt: "2026-04-28T10:00:00Z" },
+        { id: "c145", date: "2026-04-28", provider: "Octopus", amount: 6.96, createdAt: "2026-04-28T10:01:00Z" },
+        { id: "c146", date: "2026-04-29", provider: "Lidl", amount: 4.36, createdAt: "2026-04-29T10:00:00Z" },
+        { id: "c147", date: "2026-05-13", provider: "Lidl", amount: 7.81, createdAt: "2026-05-13T10:00:00Z" },
+        { id: "c148", date: "2026-05-15", provider: "Lidl", amount: 1.00, createdAt: "2026-05-15T10:00:00Z" },
+        { id: "c149", date: "2026-05-18", provider: "Lidl", amount: 3.02, createdAt: "2026-05-18T10:00:00Z" },
+        { id: "c150", date: "2026-05-18", provider: "EWE Go", amount: 18.25, createdAt: "2026-05-18T10:01:00Z" },
+        { id: "c151", date: "2026-05-18", provider: "Lidl", amount: 2.38, createdAt: "2026-05-18T10:02:00Z" },
+        { id: "c152", date: "2026-05-19", provider: "Lidl", amount: 9.67, createdAt: "2026-05-19T10:00:00Z" },
+        { id: "c153", date: "2026-05-29", provider: "Lidl", amount: 5.46, createdAt: "2026-05-29T10:00:00Z" },
+        { id: "c154", date: "2026-06-02", provider: "Lidl", amount: 3.62, createdAt: "2026-06-02T10:00:00Z" },
+        { id: "c155", date: "2026-06-05", provider: "Lidl", amount: 2.05, createdAt: "2026-06-05T10:00:00Z" },
+        { id: "c156", date: "2026-06-08", provider: "Lidl", amount: 1.49, createdAt: "2026-06-08T10:00:00Z" },
+        { id: "c157", date: "2026-06-13", provider: "Lidl", amount: 2.21, createdAt: "2026-06-13T10:00:00Z" },
+        { id: "c158", date: "2026-06-13", provider: "Lidl", amount: 2.03, createdAt: "2026-06-13T10:01:00Z" },
+        { id: "c159", date: "2026-06-13", provider: "Lidl", amount: 10.78, createdAt: "2026-06-13T10:02:00Z" },
+        { id: "c160", date: "2026-06-19", provider: "Lidl", amount: 2.62, createdAt: "2026-06-19T10:00:00Z" },
+        { id: "c161", date: "2026-06-29", provider: "Lidl", amount: 2.02, createdAt: "2026-06-29T10:00:00Z" },
+        { id: "c162", date: "2026-06-30", provider: "Lidl", amount: 1.40, createdAt: "2026-06-30T10:00:00Z" },
+        { id: "c163", date: "2026-07-04", provider: "Lidl", amount: 1.14, createdAt: "2026-07-04T10:00:00Z" },
+        { id: "c164", date: "2026-07-05", provider: "Lidl", amount: 4.49, createdAt: "2026-07-05T10:00:00Z" },
+        { id: "c165", date: "2026-07-09", provider: "Octopus", amount: 2.35, createdAt: "2026-07-09T10:00:00Z" },
+        { id: "c166", date: "2026-07-16", provider: "Lidl", amount: 4.81, createdAt: "2026-07-16T10:00:00Z" },
+        { id: "c167", date: "2026-07-20", provider: "Lidl", amount: 1.76, createdAt: "2026-07-20T10:00:00Z" },
+        { id: "c168", date: "2026-07-23", provider: "Octopus", amount: 0.08, createdAt: "2026-07-23T10:00:00Z" },
+        { id: "c169", date: "2026-07-27", provider: "Lidl", amount: 5.69, createdAt: "2026-07-27T10:00:00Z" },
+        { id: "c170", date: "2026-07-28", provider: "Tesla", amount: 13.46, createdAt: "2026-07-28T10:00:00Z" },
+        { id: "c171", date: "2026-07-29", provider: "Lidl", amount: 1.09, createdAt: "2026-07-29T10:00:00Z" },
+        { id: "c172", date: "2026-07-30", provider: "Lidl", amount: 2.51, createdAt: "2026-07-30T10:00:00Z" },
+        { id: "c173", date: "2026-07-31", provider: "Lidl", amount: 4.50, createdAt: "2026-07-31T10:00:00Z" },
+        { id: "c174", date: "2026-08-08", provider: "Lidl", amount: 7.15, createdAt: "2026-08-08T10:00:00Z" },
+        { id: "c175", date: "2026-08-10", provider: "EnBW", amount: 11.99, createdAt: "2026-08-10T10:00:00Z" },
+        { id: "c176", date: "2026-08-10", provider: "EnBW", amount: 10.01, createdAt: "2026-08-10T10:01:00Z" },
+        { id: "c177", date: "2026-08-10", provider: "EnBW", amount: 5.52, createdAt: "2026-08-10T10:02:00Z" },
+        { id: "c178", date: "2026-08-13", provider: "EnBW", amount: 8.77, createdAt: "2026-08-13T10:00:00Z" },
+        { id: "c179", date: "2026-08-14", provider: "EnBW", amount: 6.67, createdAt: "2026-08-14T10:00:00Z" },
+        { id: "c180", date: "2026-08-14", provider: "EnBW", amount: 5.04, createdAt: "2026-08-14T10:01:00Z" },
+        { id: "c181", date: "2026-08-18", provider: "EnBW", amount: 8.59, createdAt: "2026-08-18T10:00:00Z" },
+        { id: "c182", date: "2026-08-20", provider: "EnBW", amount: 1.45, createdAt: "2026-08-20T10:00:00Z" },
+        { id: "c183", date: "2026-08-21", provider: "EnBW", amount: 1.87, createdAt: "2026-08-21T10:00:00Z" },
+        { id: "c184", date: "2026-08-22", provider: "EnBW", amount: 3.41, createdAt: "2026-08-22T10:00:00Z" },
+        { id: "c185", date: "2026-08-22", provider: "EnBW", amount: 5.28, createdAt: "2026-08-22T10:01:00Z" },
+        { id: "c186", date: "2026-09-08", provider: "Lidl", amount: 3.08, createdAt: "2026-09-08T10:00:00Z" },
+        { id: "c187", date: "2026-09-15", provider: "Lidl", amount: 0.56, createdAt: "2026-09-15T10:00:00Z" },
+        { id: "c188", date: "2026-09-18", provider: "Lidl", amount: 0.59, createdAt: "2026-09-18T10:00:00Z" },
+        { id: "c189", date: "2026-09-24", provider: "Lidl", amount: 4.00, createdAt: "2026-09-24T10:00:00Z" },
+        { id: "c190", date: "2026-09-25", provider: "Lidl", amount: 1.46, createdAt: "2026-09-25T10:00:00Z" },
+        { id: "c191", date: "2026-09-26", provider: "Lidl", amount: 1.07, createdAt: "2026-09-26T10:00:00Z" },
+        { id: "c192", date: "2026-09-29", provider: "Lidl", amount: 1.77, createdAt: "2026-09-29T10:00:00Z" },
+        { id: "c193", date: "2026-10-02", provider: "Lidl", amount: 8.25, createdAt: "2026-10-02T10:00:00Z" },
+        { id: "c194", date: "2026-10-23", provider: "Lidl", amount: 6.68, createdAt: "2026-10-23T10:00:00Z" },
+        { id: "c195", date: "2026-10-23", provider: "EWE Go", amount: 11.78, createdAt: "2026-10-23T10:01:00Z" },
+        { id: "c196", date: "2026-10-24", provider: "Lidl", amount: 1.42, createdAt: "2026-10-24T10:00:00Z" },
+        { id: "c197", date: "2026-10-30", provider: "Lidl", amount: 8.73, createdAt: "2026-10-30T10:00:00Z" },
+        { id: "c198", date: "2026-11-05", provider: "Lidl", amount: 6.68, createdAt: "2026-11-05T10:00:00Z" },
+        { id: "c199", date: "2026-11-18", provider: "Lidl", amount: 6.89, createdAt: "2026-11-18T10:00:00Z" },
+        { id: "c200", date: "2026-11-26", provider: "Lidl", amount: 6.08, createdAt: "2026-11-26T10:00:00Z" },
+        { id: "c201", date: "2026-11-30", provider: "Lidl", amount: 1.01, createdAt: "2026-11-30T10:00:00Z" },
+        { id: "c202", date: "2026-12-06", provider: "Octopus", amount: 11.14, createdAt: "2026-12-06T10:00:00Z" },
+        { id: "c203", date: "2026-12-10", provider: "Lidl", amount: 3.63, createdAt: "2026-12-10T10:00:00Z" },
+        { id: "c204", date: "2026-12-11", provider: "Lidl", amount: 2.43, createdAt: "2026-12-11T10:00:00Z" },
+        { id: "c205", date: "2026-12-15", provider: "Lidl", amount: 0.86, createdAt: "2026-12-15T10:00:00Z" },
+        { id: "c206", date: "2026-12-18", provider: "Lidl", amount: 2.49, createdAt: "2026-12-18T10:00:00Z" }
       ],
       services: [
         { id: "s1", category: "Versicherung", date: "2025-12-05", amount: 770.00, createdAt: "2025-12-05T08:00:00Z" },
@@ -499,6 +691,12 @@
       document.getElementById("currentYearLabel").textContent = nowYear;
 
       const chargesSorted = [...state.charges].sort((a, b) => b.date.localeCompare(a.date));
+      const chargesByUpload = [...state.charges].sort((a, b) => {
+        const ta = Date.parse(a.createdAt || "") || 0;
+        const tb = Date.parse(b.createdAt || "") || 0;
+        if (tb !== ta) return tb - ta;
+        return String(b.id || "").localeCompare(String(a.id || ""));
+      });
       const servicesSorted = [...state.services].sort((a, b) => b.date.localeCompare(a.date));
 
       const yearCharges = chargesSorted.filter((c) => yearOf(c.date) === nowYear);
@@ -527,7 +725,7 @@
           ampelBox.classList.add("red");
           ampelTitle.textContent = "Rot – Über Vormonat";
         }
-        ampelDetail.innerHTML = `${latestMonth}: <span class="expense-red">${eur(curSum)}</span> vs. ${prevMonth}: <span class="expense-red">${eur(prevSum)}</span> (<span class="expense-red">${diff >= 0 ? "+" : ""}${eur(diff)}</span>)`;
+        ampelDetail.innerHTML = `${latestMonth}: <span class="ampel-num">${eur(curSum)}</span> vs. ${prevMonth}: <span class="ampel-num">${eur(prevSum)}</span> (<span class="ampel-num">${diff >= 0 ? "+" : ""}${eur(diff)}</span>)`;
       } else {
         ampelBox.className = "ampel yellow";
         ampelTitle.textContent = "Monatsvergleich";
@@ -535,8 +733,9 @@
       }
 
       const recentBox = document.getElementById("recentChargesList");
+      recentBox.classList.toggle("hidden", showAllCurrentMonth);
       recentBox.innerHTML = "";
-      chargesSorted.slice(0, 2).forEach((c) => {
+      chargesByUpload.slice(0, 2).forEach((c) => {
         const div = document.createElement("div");
         div.className = "row-item";
         div.innerHTML = `<div><strong>${c.provider}</strong> <span class="muted">(${c.date})</span></div><div class="amount">${eur(c.amount)}</div>`;
@@ -625,7 +824,13 @@
         if (!state.providers.includes(provider)) state.providers.push(provider);
       }
 
-      state.charges.push({ id: "c_" + Date.now(), date, provider, amount });
+      state.charges.push({
+        id: "c_" + Date.now(),
+        date,
+        provider,
+        amount,
+        createdAt: new Date().toISOString()
+      });
       await persistState();
       renderProviders();
       render();
