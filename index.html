@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f294a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Hyundai Inster – Ladetracker</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" href="./logo.png" />
+  <link rel="apple-touch-icon" href="./logo.png" />
+  <style>
+    :root {
+      --bg: #090b10;
+      --panel: #111622;
+      --panel-2: #161e2e;
+      --border: #26354d;
+      --text: #eef3fa;
+      --muted: #98a8be;
+      --blue: #1d4ed8;
+      --blue-bright: #3b82f6;
+      --red: #dc2626;
+      --red-soft: rgba(220, 38, 38, 0.16);
+      --green: #16a34a;
+      --green-soft: rgba(22, 163, 74, 0.16);
+      --yellow: #eab308;
+      --yellow-soft: rgba(234, 179, 8, 0.16);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: radial-gradient(circle at top, #10203a 0%, var(--bg) 55%);
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    .wrap {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 16px;
+      display: grid;
+      gap: 16px;
+    }
+
+    .banner {
+      background: linear-gradient(135deg, #0b1320 0%, #12294d 58%, #3a1018 100%);
+      border: 1px solid #2b4570;
+      border-radius: 14px;
+      padding: 18px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-logo {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      object-fit: cover;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: #090b10;
+    }
+
+    .banner-label {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #b8c9e3;
+    }
+
+    .banner-value {
+      font-size: 32px;
+      font-weight: 800;
+      color: #ffffff;
+      margin-top: 2px;
+    }
+
+    .sync-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(9, 11, 16, 0.72);
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    .ampel {
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      min-width: 240px;
+    }
+
+    .ampel.green { background: var(--green-soft); border-color: var(--green); color: #bbf7d0; }
+    .ampel.yellow { background: var(--yellow-soft); border-color: var(--yellow); color: #fef08a; }
+    .ampel.red { background: var(--red-soft); border-color: var(--red); color: #fecaca; }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      display: grid;
+      gap: 12px;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+      padding-bottom: 8px;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 17px;
+      color: #ffffff;
+    }
+
+    .muted { color: var(--muted); font-size: 13px; }
+
+    form {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+      align-items: end;
+    }
+
+    label {
+      display: grid;
+      gap: 5px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    input, select, button {
+      font: inherit;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      padding: 9px 11px;
+      background: var(--panel-2);
+      color: var(--text);
+    }
+
+    button {
+      cursor: pointer;
+      font-weight: 600;
+      background: linear-gradient(135deg, var(--blue) 0%, #991b1b 100%);
+      border-color: #3b5998;
+    }
+
+    button.secondary { background: var(--panel-2); }
+    button.danger { background: #7f1d1d; border-color: var(--red); }
+
+    .list { display: grid; gap: 8px; }
+
+    .row-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: var(--panel-2);
+      border-left: 4px solid var(--blue-bright);
+    }
+
+    .row-item.svc { border-left-color: var(--red); }
+    .amount { font-weight: 700; white-space: nowrap; }
+
+    details {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+
+    summary { cursor: pointer; font-weight: 700; }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 10px;
+    }
+
+    .stat {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+    }
+
+    .stat .k { font-size: 12px; color: var(--muted); }
+    .stat .v { font-size: 20px; font-weight: 800; margin-top: 4px; }
+
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .hidden { display: none; }
+    .status-msg { font-size: 13px; color: #93c5fd; min-height: 18px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="banner">
+      <div class="brand-row">
+        <img src="./logo.png" alt="Logo" class="brand-logo" />
+        <div>
+          <div class="banner-label">Ladekosten aktuelles Jahr (<span id="currentYearLabel"></span>)</div>
+          <div class="banner-value" id="yearChargingTotal">0,00 €</div>
+          <div class="sync-badge" id="syncBadge">Sync: Lokal (Fallback)</div>
+        </div>
+      </div>
+      <div class="ampel yellow" id="ampelBox">
+        <div id="ampelTitle">Monatsvergleich</div>
+        <div id="ampelDetail" class="muted">Wird berechnet…</div>
+      </div>
+    </header>
+
+    <section class="card">
+      <div class="card-header">
+        <h2>Ladevorgang eintragen (Pflicht)</h2>
+        <span class="muted">Addiert sich automatisch auf Monat &amp; Jahr</span>
+      </div>
+      <form id="chargeForm">
+        <label>
+          Datum
+          <input type="date" id="chargeDate" required />
+        </label>
+        <label>
+          Anbieter
+          <select id="providerSelect" required></select>
+        </label>
+        <label id="newProviderWrap" class="hidden">
+          Neuer Anbieter
+          <input type="text" id="newProviderInput" placeholder="z. B. Ionity" />
+        </label>
+        <label>
+          Betrag (€)
+          <input type="number" id="chargeAmount" step="0.01" min="0.01" required placeholder="0,00" />
+        </label>
+        <button type="submit">Ladevorgang speichern</button>
+      </form>
+      <div class="status-msg" id="chargeStatus"></div>
+    </section>
+
+    <section class="card">
+      <div class="card-header">
+        <h2>Aktuelle Ladevorgänge (neueste zuerst)</h2>
+        <button type="button" class="secondary" id="toggleCurrentMonthBtn">Alle des Monats zeigen</button>
+      </div>
+      <div class="list" id="recentChargesList"></div>
+      <div class="list hidden" id="currentMonthAllList"></div>
+      <div id="previousMonthsContainer" class="list"></div>
+    </section>
+
+    <section class="card">
+      <div class="card-header">
+        <h2>Wartung &amp; Inspektion sowie Versicherung</h2>
+        <span class="muted">Getrennt mit Zeitstempel</span>
+      </div>
+      <form id="serviceForm">
+        <label>
+          Kategorie
+          <select id="serviceCategory" required>
+            <option value="Wartung & Inspektion">Wartung &amp; Inspektion</option>
+            <option value="Versicherung">Versicherung</option>
+          </select>
+        </label>
+        <label>
+          Datum
+          <input type="date" id="serviceDate" required />
+        </label>
+        <label>
+          Betrag (€)
+          <input type="number" id="serviceAmount" step="0.01" min="0.01" required placeholder="0,00" />
+        </label>
+        <button type="submit">Eintrag speichern</button>
+      </form>
+      <div class="list" id="serviceList"></div>
+    </section>
+
+    <footer class="card">
+      <div class="card-header">
+        <h2>Vorjahre, Gesamtausgaben &amp; monatlicher Durchschnitt</h2>
+      </div>
+      <div id="pastYearsContainer" class="list"></div>
+
+      <div class="summary-grid">
+        <div class="stat">
+          <div class="k">Ladekosten gesamt (alle Jahre)</div>
+          <div class="v" id="allChargingTotal">0,00 €</div>
+        </div>
+        <div class="stat">
+          <div class="k">Wartung &amp; Inspektion + Versicherung gesamt</div>
+          <div class="v" id="allServiceTotal">0,00 €</div>
+        </div>
+        <div class="stat">
+          <div class="k">Gesamtausgaben (alle Jahre &amp; Kategorien)</div>
+          <div class="v" id="grandTotal">0,00 €</div>
+        </div>
+      </div>
+
+      <div class="summary-grid">
+        <div class="stat">
+          <div class="k">Monatlicher Durchschnitt gesamt (bis aktuellster Eintrag)</div>
+          <div class="v" id="avgMonthlyTotal">0,00 €</div>
+        </div>
+        <div class="stat">
+          <div class="k">Ø Laden / Monat</div>
+          <div class="v" id="avgMonthlyCharging">0,00 €</div>
+        </div>
+        <div class="stat">
+          <div class="k">Ø Wartung &amp; Inspektion + Versicherung / Monat</div>
+          <div class="v" id="avgMonthlyService">0,00 €</div>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <button type="button" class="secondary" id="exportBtn">JSON Export</button>
+        <label class="secondary" style="padding:8px 11px;border-radius:8px;border:1px solid var(--border);cursor:pointer;display:inline-block;">
+          JSON Import
+          <input type="file" id="importInput" accept="application/json" class="hidden" />
+        </label>
+        <button type="button" class="danger" id="resetBtn">Zurücksetzen</button>
+        <span class="status-msg" id="footerStatus"></span>
+      </div>
+    </footer>
+  </div>
+
+  <script type="module">
+    const STORAGE_KEY = "hyundai_inster_tracker_v1";
+    const FIREBASE_CONFIG = null; // Optional: { apiKey, authDomain, databaseURL, projectId, ... }
+    const FIREBASE_PATH = "hyundai_inster_tracker/state";
+
+    const DEFAULT_PROVIDERS = [
+      "Lidl", "Octopus", "EnBW", "EWE Go", "Kaufland",
+      "Stadtwerke Schwedt", "Barnim Lade", "Tesla", "E.ON"
+    ];
+
+    const SEED_DATA = {
+      providers: [...DEFAULT_PROVIDERS],
+      charges: [
+        { id: "c1", date: "2025-03-15", provider: "EnBW", amount: 9.11 },
+        { id: "c2", date: "2025-03-19", provider: "Octopus", amount: 4.81 },
+        { id: "c3", date: "2025-03-19", provider: "Lidl", amount: 0.04 },
+        { id: "c4", date: "2025-03-20", provider: "Octopus", amount: 2.39 },
+        { id: "c5", date: "2025-03-20", provider: "Lidl", amount: 2.42 },
+        { id: "c6", date: "2025-03-21", provider: "Octopus", amount: 12.73 },
+        { id: "c7", date: "2025-03-29", provider: "Lidl", amount: 0.21 },
+        { id: "c8", date: "2025-04-05", provider: "Lidl", amount: 10.01 },
+        { id: "c9", date: "2025-04-11", provider: "Stadtwerke Schwedt", amount: 14.23 },
+        { id: "c10", date: "2025-04-26", provider: "EnBW", amount: 3.09 },
+        { id: "c11", date: "2025-07-31", provider: "EnBW", amount: 19.81 },
+        { id: "c12", date: "2025-08-05", provider: "E.ON", amount: 10.18 },
+        { id: "c13", date: "2025-08-30", provider: "EWE Go", amount: 9.02 },
+        { id: "c14", date: "2025-10-23", provider: "EWE Go", amount: 11.40 },
+        { id: "c15", date: "2025-11-23", provider: "Kaufland", amount: 2.99 },
+        { id: "c16", date: "2026-03-29", provider: "Barnim Lade", amount: 6.19 },
+        { id: "c17", date: "2026-04-10", provider: "Kaufland", amount: 2.96 },
+        { id: "c18", date: "2026-07-28", provider: "Tesla", amount: 13.46 },
+        { id: "c19", date: "2026-10-23", provider: "EWE Go", amount: 11.78 },
+        { id: "c20", date: "2026-12-18", provider: "Lidl", amount: 2.49 }
+      ],
+      services: [
+        { id: "s1", category: "Versicherung", date: "2025-12-05", amount: 770.00, createdAt: "2025-12-05T08:00:00Z" },
+        { id: "s2", category: "Versicherung", date: "2026-03-20", amount: 770.00, createdAt: "2026-03-20T08:00:00Z" }
+      ]
+    };
+
+    let state = loadLocal();
+    let showAllCurrentMonth = false;
+    let resetArmed = false;
+    let dbRef = null;
+
+    const eur = (v) => new Intl.NumberFormat("de-DE", { style: "currency", currency: "EUR" }).format(v || 0);
+    const ym = (d) => (d || "").slice(0, 7);
+    const yearOf = (d) => (d || "").slice(0, 4);
+
+    function normalizeState(raw) {
+      const mergedProviders = Array.from(new Set([...DEFAULT_PROVIDERS, ...(raw?.providers || [])]));
+      return {
+        providers: mergedProviders,
+        charges: Array.isArray(raw?.charges) ? raw.charges : [],
+        services: Array.isArray(raw?.services) ? raw.services : []
+      };
+    }
+
+    function loadLocal() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        return saved ? normalizeState(JSON.parse(saved)) : structuredClone(SEED_DATA);
+      } catch {
+        return structuredClone(SEED_DATA);
+      }
+    }
+
+    function saveLocal() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    async function initFirebase() {
+      const badge = document.getElementById("syncBadge");
+      if (!FIREBASE_CONFIG || !FIREBASE_CONFIG.databaseURL) {
+        badge.textContent = "Sync: Lokal (Fallback)";
+        return;
+      }
+      try {
+        const [{ initializeApp }, dbMod] = await Promise.all([
+          import("https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js"),
+          import("https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js")
+        ]);
+        const app = initializeApp(FIREBASE_CONFIG);
+        const db = dbMod.getDatabase(app);
+        dbRef = dbMod.ref(db, FIREBASE_PATH);
+        badge.textContent = "Sync: Verbunden";
+
+        dbMod.onValue(dbRef, (snap) => {
+          const val = snap.val();
+          if (val) {
+            state = normalizeState(val);
+            saveLocal();
+            render();
+          } else {
+            dbMod.set(dbRef, state);
+          }
+        });
+      } catch {
+        badge.textContent = "Sync: Fehler (Lokal)";
+      }
+    }
+
+    async function persistState() {
+      saveLocal();
+      if (dbRef) {
+        try {
+          const dbMod = await import("https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js");
+          await dbMod.set(dbRef, state);
+        } catch {
+          document.getElementById("syncBadge").textContent = "Sync: Fehler (Lokal)";
+        }
+      }
+    }
+
+    function renderProviders() {
+      const sel = document.getElementById("providerSelect");
+      const current = sel.value;
+      sel.innerHTML = "";
+      state.providers.forEach((p) => {
+        const opt = document.createElement("option");
+        opt.value = p;
+        opt.textContent = p;
+        sel.appendChild(opt);
+      });
+      const addOpt = document.createElement("option");
+      addOpt.value = "__NEW__";
+      addOpt.textContent = "+ Neuen Anbieter anlegen";
+      sel.appendChild(addOpt);
+      if (current && [...sel.options].some((o) => o.value === current)) sel.value = current;
+    }
+
+    function monthSpanInclusive(minDate, maxDate) {
+      if (!minDate || !maxDate) return 1;
+      const [y1, m1] = minDate.slice(0, 7).split("-").map(Number);
+      const [y2, m2] = maxDate.slice(0, 7).split("-").map(Number);
+      return Math.max(1, (y2 - y1) * 12 + (m2 - m1) + 1);
+    }
+
+    function render() {
+      const nowYear = String(new Date().getFullYear());
+      document.getElementById("currentYearLabel").textContent = nowYear;
+
+      const chargesSorted = [...state.charges].sort((a, b) => b.date.localeCompare(a.date));
+      const servicesSorted = [...state.services].sort((a, b) => b.date.localeCompare(a.date));
+
+      const yearCharges = chargesSorted.filter((c) => yearOf(c.date) === nowYear);
+      const yearChargingSum = yearCharges.reduce((s, c) => s + Number(c.amount || 0), 0);
+      document.getElementById("yearChargingTotal").textContent = eur(yearChargingSum);
+
+      const months = Array.from(new Set(chargesSorted.map((c) => ym(c.date)))).sort().reverse();
+      const latestMonth = months[0];
+      const prevMonth = months[1];
+      const ampelBox = document.getElementById("ampelBox");
+      const ampelTitle = document.getElementById("ampelTitle");
+      const ampelDetail = document.getElementById("ampelDetail");
+
+      if (latestMonth && prevMonth) {
+        const curSum = chargesSorted.filter((c) => ym(c.date) === latestMonth).reduce((s, c) => s + Number(c.amount || 0), 0);
+        const prevSum = chargesSorted.filter((c) => ym(c.date) === prevMonth).reduce((s, c) => s + Number(c.amount || 0), 0);
+        const diff = curSum - prevSum;
+        ampelBox.classList.remove("green", "yellow", "red");
+        if (Math.abs(diff) <= 3) {
+          ampelBox.classList.add("yellow");
+          ampelTitle.textContent = "Gelb – Etwa gleich (±3 €)";
+        } else if (diff < 0) {
+          ampelBox.classList.add("green");
+          ampelTitle.textContent = "Grün – Weniger als Vormonat";
+        } else {
+          ampelBox.classList.add("red");
+          ampelTitle.textContent = "Rot – Über Vormonat";
+        }
+        ampelDetail.textContent = `${latestMonth}: ${eur(curSum)} vs. ${prevMonth}: ${eur(prevSum)} (${diff >= 0 ? "+" : ""}${eur(diff)})`;
+      } else {
+        ampelBox.className = "ampel yellow";
+        ampelTitle.textContent = "Monatsvergleich";
+        ampelDetail.textContent = "Noch nicht genug Vormonate vorhanden.";
+      }
+
+      const recentBox = document.getElementById("recentChargesList");
+      recentBox.innerHTML = "";
+      chargesSorted.slice(0, 2).forEach((c) => {
+        const div = document.createElement("div");
+        div.className = "row-item";
+        div.innerHTML = `<div><strong>${c.provider}</strong> <span class="muted">(${c.date})</span></div><div class="amount">${eur(c.amount)}</div>`;
+        recentBox.appendChild(div);
+      });
+
+      const currentMonthAllBox = document.getElementById("currentMonthAllList");
+      currentMonthAllBox.innerHTML = "";
+      if (latestMonth) {
+        chargesSorted.filter((c) => ym(c.date) === latestMonth).forEach((c) => {
+          const div = document.createElement("div");
+          div.className = "row-item";
+          div.innerHTML = `<div><strong>${c.provider}</strong> <span class="muted">(${c.date})</span></div><div class="amount">${eur(c.amount)}</div>`;
+          currentMonthAllBox.appendChild(div);
+        });
+      }
+      currentMonthAllBox.classList.toggle("hidden", !showAllCurrentMonth);
+
+      const prevBox = document.getElementById("previousMonthsContainer");
+      prevBox.innerHTML = "";
+      months.slice(1).forEach((m) => {
+        const items = chargesSorted.filter((c) => ym(c.date) === m);
+        const sum = items.reduce((s, c) => s + Number(c.amount || 0), 0);
+        const det = document.createElement("details");
+        det.innerHTML = `<summary>${m} – ${eur(sum)} (${items.length} Einträge)</summary><div class="list" style="margin-top:8px;">${
+          items.map((c) => `<div class="row-item"><div><strong>${c.provider}</strong> <span class="muted">(${c.date})</span></div><div class="amount">${eur(c.amount)}</div></div>`).join("")
+        }</div>`;
+        prevBox.appendChild(det);
+      });
+
+      const svcBox = document.getElementById("serviceList");
+      svcBox.innerHTML = "";
+      servicesSorted.forEach((s) => {
+        const div = document.createElement("div");
+        div.className = "row-item svc";
+        div.innerHTML = `<div><strong>${s.category}</strong> <span class="muted">Datum: ${s.date} · Erfasst: ${new Date(s.createdAt || s.date).toLocaleString("de-DE")}</span></div><div class="amount">${eur(s.amount)}</div>`;
+        svcBox.appendChild(div);
+      });
+
+      const allYears = Array.from(new Set([
+        ...chargesSorted.map((c) => yearOf(c.date)),
+        ...servicesSorted.map((s) => yearOf(s.date))
+      ])).filter((y) => y && y < nowYear).sort().reverse();
+
+      const pastYearsBox = document.getElementById("pastYearsContainer");
+      pastYearsBox.innerHTML = "";
+      allYears.forEach((y) => {
+        const cSum = chargesSorted.filter((c) => yearOf(c.date) === y).reduce((s, c) => s + Number(c.amount || 0), 0);
+        const sSum = servicesSorted.filter((s) => yearOf(s.date) === y).reduce((s, x) => s + Number(x.amount || 0), 0);
+        const det = document.createElement("details");
+        det.innerHTML = `<summary>Vorjahr ${y} – Gesamt: ${eur(cSum + sSum)}</summary><div class="muted" style="margin-top:6px;">Laden: ${eur(cSum)} · Wartung &amp; Inspektion + Versicherung: ${eur(sSum)}</div>`;
+        pastYearsBox.appendChild(det);
+      });
+
+      const allChargingSum = chargesSorted.reduce((s, c) => s + Number(c.amount || 0), 0);
+      const allServiceSum = servicesSorted.reduce((s, x) => s + Number(x.amount || 0), 0);
+      const grandSum = allChargingSum + allServiceSum;
+
+      document.getElementById("allChargingTotal").textContent = eur(allChargingSum);
+      document.getElementById("allServiceTotal").textContent = eur(allServiceSum);
+      document.getElementById("grandTotal").textContent = eur(grandSum);
+
+      const allDates = [...chargesSorted.map((c) => c.date), ...servicesSorted.map((s) => s.date)].sort();
+      const spanMonths = monthSpanInclusive(allDates[0], allDates[allDates.length - 1]);
+      document.getElementById("avgMonthlyTotal").textContent = eur(grandSum / spanMonths);
+      document.getElementById("avgMonthlyCharging").textContent = eur(allChargingSum / spanMonths);
+      document.getElementById("avgMonthlyService").textContent = eur(allServiceSum / spanMonths);
+    }
+
+    document.getElementById("providerSelect").addEventListener("change", (e) => {
+      document.getElementById("newProviderWrap").classList.toggle("hidden", e.target.value !== "__NEW__");
+    });
+
+    document.getElementById("chargeForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const date = document.getElementById("chargeDate").value;
+      const selVal = document.getElementById("providerSelect").value;
+      const newProv = document.getElementById("newProviderInput").value.trim();
+      const amount = Number(document.getElementById("chargeAmount").value);
+      if (!date || !amount || amount <= 0) return;
+
+      let provider = selVal;
+      if (selVal === "__NEW__") {
+        if (!newProv) return;
+        provider = newProv;
+        if (!state.providers.includes(provider)) state.providers.push(provider);
+      }
+
+      state.charges.push({ id: "c_" + Date.now(), date, provider, amount });
+      await persistState();
+      renderProviders();
+      render();
+      e.target.reset();
+      document.getElementById("newProviderWrap").classList.add("hidden");
+      document.getElementById("chargeStatus").textContent = `Gespeichert: ${provider} (${eur(amount)}).`;
+    });
+
+    document.getElementById("serviceForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const category = document.getElementById("serviceCategory").value;
+      const date = document.getElementById("serviceDate").value;
+      const amount = Number(document.getElementById("serviceAmount").value);
+      if (!date || !amount || amount <= 0) return;
+
+      state.services.push({
+        id: "s_" + Date.now(),
+        category,
+        date,
+        amount,
+        createdAt: new Date().toISOString()
+      });
+      await persistState();
+      render();
+      e.target.reset();
+    });
+
+    document.getElementById("toggleCurrentMonthBtn").addEventListener("click", (e) => {
+      showAllCurrentMonth = !showAllCurrentMonth;
+      e.target.textContent = showAllCurrentMonth ? "Auf letzte 2 reduzieren" : "Alle des Monats zeigen";
+      render();
+    });
+
+    document.getElementById("exportBtn").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "hyundai-inster-tracker-backup.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById("importInput").addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        const parsed = JSON.parse(await file.text());
+        state = normalizeState(parsed);
+        await persistState();
+        renderProviders();
+        render();
+        document.getElementById("footerStatus").textContent = "Backup importiert.";
+      } catch {
+        document.getElementById("footerStatus").textContent = "Ungültige JSON-Datei.";
+      }
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", async (e) => {
+      if (!resetArmed) {
+        resetArmed = true;
+        e.target.textContent = "Wirklich zurücksetzen?";
+        return;
+      }
+      state = structuredClone(SEED_DATA);
+      resetArmed = false;
+      e.target.textContent = "Zurücksetzen";
+      await persistState();
+      renderProviders();
+      render();
+    });
+
+    const today = new Date().toISOString().slice(0, 10);
+    document.getElementById("chargeDate").value = today;
+    document.getElementById("serviceDate").value = today;
+
+    renderProviders();
+    render();
+    initFirebase();
+  </script>
+</body>
+</html>
