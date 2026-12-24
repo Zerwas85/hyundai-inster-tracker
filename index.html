@@ -8,8 +8,8 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>Hyundai Inster – Ladetracker</title>
   <link rel="manifest" href="./manifest.webmanifest?v=2">
-  <link rel="icon" type="image/png" href="./logo.png" />
-  <link rel="apple-touch-icon" href="./logo.png" />
+  <link rel="icon" type="image/png" href="./logo.png?v=2" />
+  <link rel="apple-touch-icon" href="./logo.png?v=2" />
   <style>
     :root {
       --bg: #090b10;
@@ -21,6 +21,7 @@
       --blue: #1d4ed8;
       --blue-bright: #3b82f6;
       --red: #dc2626;
+      --red-bright: #f87171;
       --red-soft: rgba(220, 38, 38, 0.16);
       --green: #16a34a;
       --green-soft: rgba(22, 163, 74, 0.16);
@@ -84,7 +85,7 @@
     .banner-value {
       font-size: 32px;
       font-weight: 800;
-      color: #ffffff;
+      color: var(--red-bright);
       margin-top: 2px;
     }
 
@@ -186,7 +187,7 @@
     }
 
     .row-item.svc { border-left-color: var(--red); }
-    .amount { font-weight: 700; white-space: nowrap; }
+    .amount, .expense-red { color: var(--red-bright); font-weight: 700; white-space: nowrap; }
 
     details {
       background: var(--panel-2);
@@ -211,7 +212,7 @@
     }
 
     .stat .k { font-size: 12px; color: var(--muted); }
-    .stat .v { font-size: 20px; font-weight: 800; margin-top: 4px; }
+    .stat .v { font-size: 20px; font-weight: 800; margin-top: 4px; color: var(--red-bright); }
 
     .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     .hidden { display: none; }
@@ -222,10 +223,10 @@
   <div class="wrap">
     <header class="banner">
       <div class="brand-row">
-        <img src="./logo.png" alt="Logo" class="brand-logo" />
+        <img src="./logo.png?v=2" alt="Logo" class="brand-logo" />
         <div>
           <div class="banner-label">Ladekosten aktuelles Jahr (<span id="currentYearLabel"></span>)</div>
-          <div class="banner-value" id="yearChargingTotal">0,00 €</div>
+          <div class="banner-value expense-red" id="yearChargingTotal">0,00 €</div>
           <div class="sync-badge" id="syncBadge">Sync: Lokal (Fallback)</div>
         </div>
       </div>
@@ -307,30 +308,30 @@
       <div class="summary-grid">
         <div class="stat">
           <div class="k">Ladekosten gesamt (alle Jahre)</div>
-          <div class="v" id="allChargingTotal">0,00 €</div>
+          <div class="v expense-red" id="allChargingTotal">0,00 €</div>
         </div>
         <div class="stat">
           <div class="k">Wartung &amp; Inspektion + Versicherung gesamt</div>
-          <div class="v" id="allServiceTotal">0,00 €</div>
+          <div class="v expense-red" id="allServiceTotal">0,00 €</div>
         </div>
         <div class="stat">
           <div class="k">Gesamtausgaben (alle Jahre &amp; Kategorien)</div>
-          <div class="v" id="grandTotal">0,00 €</div>
+          <div class="v expense-red" id="grandTotal">0,00 €</div>
         </div>
       </div>
 
       <div class="summary-grid">
         <div class="stat">
           <div class="k">Monatlicher Durchschnitt gesamt (bis aktuellster Eintrag)</div>
-          <div class="v" id="avgMonthlyTotal">0,00 €</div>
+          <div class="v expense-red" id="avgMonthlyTotal">0,00 €</div>
         </div>
         <div class="stat">
           <div class="k">Ø Laden / Monat</div>
-          <div class="v" id="avgMonthlyCharging">0,00 €</div>
+          <div class="v expense-red" id="avgMonthlyCharging">0,00 €</div>
         </div>
         <div class="stat">
           <div class="k">Ø Wartung &amp; Inspektion + Versicherung / Monat</div>
-          <div class="v" id="avgMonthlyService">0,00 €</div>
+          <div class="v expense-red" id="avgMonthlyService">0,00 €</div>
         </div>
       </div>
 
@@ -391,7 +392,7 @@
       ],
       services: [
         { id: "s1", category: "Versicherung", date: "2025-12-05", amount: 770.00, createdAt: "2025-12-05T08:00:00Z" },
-        { id: "s2", category: "Versicherung", date: "2026-03-20", amount: 770.00, createdAt: "2026-03-20T08:00:00Z" }
+        { id: "s2", category: "Versicherung", date: "2026-03-20", amount: 645.42, createdAt: "2026-03-20T08:00:00Z" }
       ]
     };
 
@@ -526,7 +527,7 @@
           ampelBox.classList.add("red");
           ampelTitle.textContent = "Rot – Über Vormonat";
         }
-        ampelDetail.textContent = `${latestMonth}: ${eur(curSum)} vs. ${prevMonth}: ${eur(prevSum)} (${diff >= 0 ? "+" : ""}${eur(diff)})`;
+        ampelDetail.innerHTML = `${latestMonth}: <span class="expense-red">${eur(curSum)}</span> vs. ${prevMonth}: <span class="expense-red">${eur(prevSum)}</span> (<span class="expense-red">${diff >= 0 ? "+" : ""}${eur(diff)}</span>)`;
       } else {
         ampelBox.className = "ampel yellow";
         ampelTitle.textContent = "Monatsvergleich";
@@ -560,7 +561,7 @@
         const items = chargesSorted.filter((c) => ym(c.date) === m);
         const sum = items.reduce((s, c) => s + Number(c.amount || 0), 0);
         const det = document.createElement("details");
-        det.innerHTML = `<summary>${m} – ${eur(sum)} (${items.length} Einträge)</summary><div class="list" style="margin-top:8px;">${
+        det.innerHTML = `<summary>${m} – <span class="expense-red">${eur(sum)}</span> (${items.length} Einträge)</summary><div class="list" style="margin-top:8px;">${
           items.map((c) => `<div class="row-item"><div><strong>${c.provider}</strong> <span class="muted">(${c.date})</span></div><div class="amount">${eur(c.amount)}</div></div>`).join("")
         }</div>`;
         prevBox.appendChild(det);
@@ -586,7 +587,7 @@
         const cSum = chargesSorted.filter((c) => yearOf(c.date) === y).reduce((s, c) => s + Number(c.amount || 0), 0);
         const sSum = servicesSorted.filter((s) => yearOf(s.date) === y).reduce((s, x) => s + Number(x.amount || 0), 0);
         const det = document.createElement("details");
-        det.innerHTML = `<summary>Vorjahr ${y} – Gesamt: ${eur(cSum + sSum)}</summary><div class="muted" style="margin-top:6px;">Laden: ${eur(cSum)} · Wartung &amp; Inspektion + Versicherung: ${eur(sSum)}</div>`;
+        det.innerHTML = `<summary>Vorjahr ${y} – Gesamt: <span class="expense-red">${eur(cSum + sSum)}</span></summary><div class="muted" style="margin-top:6px;">Laden: <span class="expense-red">${eur(cSum)}</span> · Wartung &amp; Inspektion + Versicherung: <span class="expense-red">${eur(sSum)}</span></div>`;
         pastYearsBox.appendChild(det);
       });
 
