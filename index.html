@@ -94,14 +94,22 @@
     .sync-badge {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 8px;
       font-size: 12px;
-      padding: 4px 10px;
+      font-weight: 700;
+      padding: 5px 11px;
       border-radius: 999px;
       border: 1px solid var(--border);
-      background: rgba(9, 11, 16, 0.72);
+      background: rgba(9, 11, 16, 0.78);
       color: var(--muted);
       margin-top: 6px;
+    }
+
+    .sync-badge.live {
+      background: rgba(20, 83, 45, 0.55);
+      border-color: var(--green);
+      color: #bbf7d0;
+      box-shadow: 0 0 12px rgba(34, 197, 94, 0.25);
     }
 
     .ampel {
@@ -177,7 +185,15 @@
     }
 
     button.secondary { background: var(--panel-2); }
-    button.danger { background: #7f1d1d; border-color: var(--red); }
+    button.pdf-btn {
+      width: 100%;
+      padding: 12px 14px;
+      font-size: 15px;
+      font-weight: 800;
+      background: #0f172a;
+      border: 1.5px solid #38bdf8;
+      color: #e0f2fe;
+    }
 
     .list { display: grid; gap: 8px; }
 
@@ -220,12 +236,26 @@
     .stat .k { font-size: 12px; color: var(--muted); }
     .stat .v { font-size: 20px; font-weight: 800; margin-top: 4px; color: var(--red-bright); }
 
-    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     .hidden { display: none; }
     .status-msg { font-size: 13px; color: #93c5fd; min-height: 18px; }
+
+    #printReport { display: none; }
+    @media print {
+      body { background: #fff; color: #000; padding: 0; font-size: 11px; }
+      .wrap { display: none !important; }
+      #printReport { display: block !important; }
+      #printReport h2 { margin: 0 0 4px; font-size: 16px; }
+      #printReport h3 { margin: 14px 0 6px; font-size: 13px; }
+      #printReport .meta-line { margin-bottom: 10px; color: #333; font-size: 11px; }
+      table { width: 100%; border-collapse: collapse; margin-bottom: 10px; }
+      th, td { border: 1px solid #666; padding: 5px 6px; text-align: left; }
+      th { background: #eee; }
+    }
   </style>
 </head>
 <body>
+  <div id="printReport"></div>
+
   <div class="wrap">
     <header class="banner">
       <div class="brand-row">
@@ -233,7 +263,7 @@
         <div>
           <div class="banner-label">Ladekosten aktuelles Jahr (<span id="currentYearLabel"></span>)</div>
           <div class="banner-value expense-red" id="yearChargingTotal">0,00 €</div>
-          <div class="sync-badge" id="syncBadge">Sync: Lokal (Fallback)</div>
+          <div class="sync-badge" id="syncBadge">Firebase Live-Sync wird geprüft…</div>
         </div>
       </div>
       <div class="ampel yellow" id="ampelBox">
@@ -341,15 +371,7 @@
         </div>
       </div>
 
-      <div class="toolbar">
-        <button type="button" class="secondary" id="exportBtn">JSON Export</button>
-        <label class="secondary" style="padding:8px 11px;border-radius:8px;border:1px solid var(--border);cursor:pointer;display:inline-block;">
-          JSON Import
-          <input type="file" id="importInput" accept="application/json" class="hidden" />
-        </label>
-        <button type="button" class="danger" id="resetBtn">Zurücksetzen</button>
-        <span class="status-msg" id="footerStatus"></span>
-      </div>
+      <button type="button" class="pdf-btn" id="exportPdfBtn">Als PDF speichern (mit Datum &amp; Zeitstempel)</button>
     </footer>
   </div>
 
@@ -590,12 +612,28 @@
 
     let state = loadLocal();
     let showAllCurrentMonth = false;
-    let resetArmed = false;
     let dbRef = null;
 
     const eur = (v) => new Intl.NumberFormat("de-DE", { style: "currency", currency: "EUR" }).format(v || 0);
     const ym = (d) => (d || "").slice(0, 7);
     const yearOf = (d) => (d || "").slice(0, 4);
+
+    function formatBerlinTimestamp(date = new Date()) {
+      const pad = (n) => String(n).padStart(2, "0");
+      const display = new Intl.DateTimeFormat("de-DE", {
+        timeZone: "Europe/Berlin",
+        day: "2-digit", month: "2-digit", year: "numeric",
+        hour: "2-digit", minute: "2-digit", second: "2-digit"
+      }).format(date);
+      const file = `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}_${pad(date.getHours())}-${pad(date.getMinutes())}`;
+      return { display, file };
+    }
+
+    function setSyncBadge(text, isLive = false) {
+      const badge = document.getElementById("syncBadge");
+      badge.classList.toggle("live", isLive);
+      badge.textContent = `${text} · ${formatBerlinTimestamp().display} Uhr`;
+    }
 
     function normalizeState(raw) {
       const mergedProviders = Array.from(new Set([...DEFAULT_PROVIDERS, ...(raw?.providers || [])]));
@@ -620,9 +658,8 @@
     }
 
     async function initFirebase() {
-      const badge = document.getElementById("syncBadge");
       if (!FIREBASE_CONFIG || !FIREBASE_CONFIG.databaseURL) {
-        badge.textContent = "Sync: Lokal (Fallback)";
+        setSyncBadge("Sync: Lokal (Fallback)", false);
         return;
       }
       try {
@@ -630,23 +667,29 @@
           import("https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js"),
           import("https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js")
         ]);
-        const app = initializeApp(FIREBASE_CONFIG);
+        const app = initializeApp(FIREBASE_CONFIG, "hyundai_inster_app");
         const db = dbMod.getDatabase(app);
         dbRef = dbMod.ref(db, FIREBASE_PATH);
-        badge.textContent = "Sync: Verbunden";
+        setSyncBadge("Firebase Live-Sync aktiv", true);
 
         dbMod.onValue(dbRef, (snap) => {
           const val = snap.val();
           if (val) {
             state = normalizeState(val);
             saveLocal();
+            renderProviders();
             render();
+            setSyncBadge("Firebase Live-Sync aktiv", true);
           } else {
-            dbMod.set(dbRef, state);
+            dbMod.set(dbRef, state)
+              .then(() => setSyncBadge("Firebase Live-Sync aktiv", true))
+              .catch(() => setSyncBadge("Sync: Lokal (Regeln prüfen)", false));
           }
+        }, () => {
+          setSyncBadge("Sync: Lokal (Regeln prüfen)", false);
         });
       } catch {
-        badge.textContent = "Sync: Fehler (Lokal)";
+        setSyncBadge("Sync: Lokal (Fallback)", false);
       }
     }
 
@@ -656,9 +699,12 @@
         try {
           const dbMod = await import("https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js");
           await dbMod.set(dbRef, state);
+          setSyncBadge("Firebase Live-Sync aktiv", true);
         } catch {
-          document.getElementById("syncBadge").textContent = "Sync: Fehler (Lokal)";
+          setSyncBadge("Sync: Lokal (Fallback)", false);
         }
+      } else {
+        setSyncBadge("Sync: Lokal gespeichert", false);
       }
     }
 
@@ -864,43 +910,41 @@
       render();
     });
 
-    document.getElementById("exportBtn").addEventListener("click", () => {
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "hyundai-inster-tracker-backup.json";
-      a.click();
-      URL.revokeObjectURL(url);
-    });
+    document.getElementById("exportPdfBtn").addEventListener("click", () => {
+      const stamp = formatBerlinTimestamp();
+      const prevTitle = document.title;
+      document.title = `Hyundai-Inster-Ladetracker_${stamp.file}`;
 
-    document.getElementById("importInput").addEventListener("change", async (e) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      try {
-        const parsed = JSON.parse(await file.text());
-        state = normalizeState(parsed);
-        await persistState();
-        renderProviders();
-        render();
-        document.getElementById("footerStatus").textContent = "Backup importiert.";
-      } catch {
-        document.getElementById("footerStatus").textContent = "Ungültige JSON-Datei.";
-      }
-    });
+      const chargesSorted = [...state.charges].sort((a, b) => b.date.localeCompare(a.date));
+      const servicesSorted = [...state.services].sort((a, b) => b.date.localeCompare(a.date));
+      const cSum = chargesSorted.reduce((s, c) => s + Number(c.amount || 0), 0);
+      const sSum = servicesSorted.reduce((s, x) => s + Number(x.amount || 0), 0);
 
-    document.getElementById("resetBtn").addEventListener("click", async (e) => {
-      if (!resetArmed) {
-        resetArmed = true;
-        e.target.textContent = "Wirklich zurücksetzen?";
-        return;
-      }
-      state = structuredClone(SEED_DATA);
-      resetArmed = false;
-      e.target.textContent = "Zurücksetzen";
-      await persistState();
-      renderProviders();
-      render();
+      const chargeRows = chargesSorted.map((c) =>
+        `<tr><td>${c.date}</td><td>${c.provider}</td><td>${eur(c.amount)}</td></tr>`
+      ).join("");
+
+      const serviceRows = servicesSorted.map((s) =>
+        `<tr><td>${s.date}</td><td>${s.category}</td><td>${eur(s.amount)}</td></tr>`
+      ).join("");
+
+      document.getElementById("printReport").innerHTML = `
+        <h2>Hyundai Inster – Ladetracker Übersicht</h2>
+        <div class="meta-line">Erstellt am: ${stamp.display} Uhr · Laden: ${eur(cSum)} · Wartung/Versicherung: ${eur(sSum)} · Gesamt: ${eur(cSum + sSum)}</div>
+        <h3>Wartung &amp; Inspektion sowie Versicherung</h3>
+        <table>
+          <thead><tr><th>Datum</th><th>Kategorie</th><th>Betrag</th></tr></thead>
+          <tbody>${serviceRows || "<tr><td colspan='3'>Keine Einträge</td></tr>"}</tbody>
+        </table>
+        <h3>Ladevorgänge (${chargesSorted.length})</h3>
+        <table>
+          <thead><tr><th>Datum</th><th>Anbieter</th><th>Betrag</th></tr></thead>
+          <tbody>${chargeRows || "<tr><td colspan='3'>Keine Einträge</td></tr>"}</tbody>
+        </table>
+      `;
+
+      window.print();
+      setTimeout(() => { document.title = prevTitle; }, 500);
     });
 
     const today = new Date().toISOString().slice(0, 10);
